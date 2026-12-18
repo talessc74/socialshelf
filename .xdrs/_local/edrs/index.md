@@ -87,6 +87,7 @@ Pipeline de entrega e práticas de build.
 - [_local-edr-policy-006-docker-multi-stage-non-root](devops/006-docker-multistage.md) - Dockerfiles multi-stage com Alpine, dependências de produção apenas e usuário não-root
 - [_local-edr-policy-018-versionamento-de-imagem-docker](devops/018-docker-image-versioning.md) - Tags SHA + latest por build: SHA para rastreabilidade, latest para conveniência
 - [_local-edr-policy-019-iam-bootstrap-idempotente](devops/019-iam-bootstrap.md) - Criação idempotente de service accounts e bindings IAM + 60s de espera antes do deploy
+- [_local-edr-policy-058-regras-de-arquivos-e-sincronizacao-mac-icloud](devops/058-regras-de-arquivos-e-sincronizacao-mac-icloud.md) - GitHub como fonte oficial do código; clone no Mac é a pasta de trabalho; cópia no iCloud é espelho automático via gancho git, nunca editada à mão; sessão de nuvem avisa o usuário pra dar git pull; nada é apagado sem ir pra `_arquivo`
 
 ### infra
 Implementação de infraestrutura e runtime.
