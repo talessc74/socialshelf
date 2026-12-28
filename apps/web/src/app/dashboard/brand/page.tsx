@@ -610,7 +610,7 @@ export default function BrandSettingsPage() {
             <textarea
               id="content-cta"
               aria-describedby="content-cta-help"
-              rows={2}
+              rows={3}
               maxLength={CONTENT_CTA_MAX_LENGTH}
               placeholder="Ex: Veja o resultado grátis. Relatório completo é pago. Link na bio."
               value={form.operation.contentCta ?? ''}
