@@ -380,6 +380,8 @@ export interface ApiBrandProfile {
     // Teto de gasto estimado com IA por dia, em R$, escolhido pelo usuário — null desliga a
     // trava (_local-edr-policy-073).
     dailyAiSpendingLimitBrl: number | null
+    // Estratégia de conteúdo por marca — ausente = 'news' (comportamento atual).
+    contentStrategy?: 'news' | 'cases'
   }
   createdAt: string
 }

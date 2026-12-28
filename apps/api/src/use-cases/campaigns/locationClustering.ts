@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto'
-import { Platform, computeDailySlotHours } from '@socialshelf/domain'
+import { Platform, computeDailySlotHours, brasiliaDateNow } from '@socialshelf/domain'
 import type { CampaignPhoto } from '@socialshelf/domain'
 
 // Teto real de carrossel por rede — Instagram e Facebook aceitam até 10 itens (MetaPublisher),
@@ -108,21 +108,28 @@ export function interleaveGroups(groupsByCluster: string[][][]): string[][] {
 
 /**
  * Distribui `itemCount` horários ao longo dos dias a partir de `startDate`, `postsPerDay`
- * por dia, espaçados uniformemente entre 9h e 21h (1x/dia cai às 9h) — mesma janela de
- * computeDailySlotHours, também usada pelo gate de horário do tick de autonomia
- * (_local-edr-policy-038, adendo 2026-07-11).
+ * por dia, nas janelas preferidas de computeDailySlotHours (12h e 19h-21h; 1x/dia cai às
+ * 12h) — mesma regra do gate de horário do tick de autonomia (_local-edr-policy-038,
+ * adendo 2026-07-11).
+ *
+ * O horário do slot é hora de Brasília, não do servidor: antes, `setHours` usava o fuso
+ * do processo (UTC no Cloud Run), então um slot "12h" virava 12h UTC = 9h em Brasília.
+ * Brasil não observa horário de verão desde 2019, então o offset fixo -03:00 vale o ano
+ * inteiro (mesma suposição de brasiliaDateNow/startOfBrasiliaDay no domínio).
  */
 export function computeScheduledTimes(itemCount: number, postsPerDay: number, startDate: Date): Date[] {
   const slots = computeDailySlotHours(postsPerDay)
+  const [year, month, day] = brasiliaDateNow(startDate).split('-').map(Number)
 
   const times: Date[] = []
   for (let i = 0; i < itemCount; i++) {
     const dayOffset = Math.floor(i / postsPerDay)
     const hour = slots[i % postsPerDay]!
-    const date = new Date(startDate)
-    date.setDate(date.getDate() + dayOffset)
-    date.setHours(Math.floor(hour), Math.round((hour % 1) * 60), 0, 0)
-    times.push(date)
+    const wholeHour = Math.floor(hour)
+    const minute = Math.round((hour % 1) * 60)
+    // Date.UTC com dia+offset normaliza virada de mês/ano; +3h converte o horário de
+    // parede de Brasília (UTC-3) pro instante UTC correspondente.
+    times.push(new Date(Date.UTC(year!, month! - 1, day! + dayOffset, wholeHour + 3, minute, 0, 0)))
   }
   return times
 }

@@ -1,6 +1,6 @@
 import type { Platform } from '../entities/Platform.js'
 import type { PlatformCopy } from '../entities/GenerationRequest.js'
-import type { BrandProfileBusiness, BrandProfileVoice } from '../entities/BrandProfile.js'
+import type { BrandProfileBusiness, BrandProfileVoice, ContentStrategy } from '../entities/BrandProfile.js'
 
 export interface PautaContext {
   headline: string
@@ -31,6 +31,12 @@ export interface ContentInputs {
   /** Identidade do negócio (nome, segmento, descrição) — para a copy citar a marca pelo nome, não pelo segmento. */
   brandBusiness: BrandProfileBusiness | null
   brandVoice: BrandProfileVoice | null
+  /**
+   * Estratégia de conteúdo da marca. Ausente/'news' = comportamento histórico (copy a
+   * partir da pauta/notícia). 'cases' = abertura com situação concreta em segunda pessoa
+   * e CTA único pro produto — só para marcas configuradas assim.
+   */
+  contentStrategy?: ContentStrategy
   /** Se true, gera também um `bodyTexts` por artefato — um parágrafo de apoio desenhado abaixo do headline na imagem. */
   includeBodyText: boolean
 }

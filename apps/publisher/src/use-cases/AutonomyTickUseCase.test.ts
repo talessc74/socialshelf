@@ -88,7 +88,7 @@ describe('AutonomyTickUseCase', () => {
   let useCase: AutonomyTickUseCase
 
   beforeEach(() => {
-    // Meio-dia em Brasília (UTC-3) — dentro da janela comercial (9h-21h) usada por
+    // Meio-dia em Brasília (UTC-3) — primeiro slot das janelas preferidas (12h, 19h-21h) de
     // computeDailySlotHours, então o gate de horário deixa passar por padrão em todo teste
     // que não mexe explicitamente em getCount/maxAutoPostsPerDay. Sem fixar o relógio, esses
     // testes ficariam dependentes da hora real de quando rodam (_local-edr-policy-038, adendo
@@ -328,7 +328,7 @@ describe('AutonomyTickUseCase', () => {
     // de locale/opção — não reproduz com 'pt-BR' nem com hourCycle: 'h23'). Isso fazia
     // brasiliaHourNow() achar que já eram ~24h logo no primeiro tick do dia, então TODOS os
     // slots apareciam "abertos" (computeDailySlotHours nunca passa de 21h) — a marca publicava
-    // um post de madrugada, antes do horário comercial (9h-21h) sequer começar, gastando uma
+    // um post de madrugada, antes da primeira janela (12h) sequer começar, gastando uma
     // vaga do dia à toa. Sintoma em produção: "Publicado com sucesso" às 00h04, seguido de
     // "Pulado — ainda não é hora" em quase todo o resto do dia.
     brandDiscovery.findEligibleBrands = vi.fn().mockResolvedValue([makeBrand({ autonomyLevel: 'automatic', maxAutoPostsPerDay: 3 })])
@@ -345,8 +345,8 @@ describe('AutonomyTickUseCase', () => {
     brandDiscovery.findEligibleBrands = vi
       .fn()
       .mockResolvedValue([makeBrand({ autonomyLevel: 'automatic', maxAutoPostsPerDay: 2 })])
-    // Já publicou o primeiro post do dia (slot das 9h) — o segundo slot (21h Brasília) só
-    // abre perto do fim do dia.
+    // Já publicou o primeiro post do dia (slot das 12h) — o segundo slot (19h Brasília) já
+    // abriu às 21h.
     dailyCounter.getCount = vi.fn().mockResolvedValue(1)
     vi.setSystemTime(new Date('2026-07-12T00:00:00.000Z')) // 21h em Brasília (UTC-3)
 
@@ -542,12 +542,13 @@ describe('AutonomyTickUseCase', () => {
     })
 
     it('clampa maxAutoPostsPerDay pelo teto do plano mesmo com um valor maior salvo na marca', async () => {
-      // Relógio fixo em 12h Brasília (ver beforeEach). Sem clamp, maxAutoPostsPerDay=5 abre
-      // computeDailySlotHours(5) = [9,12,15,18,21] → 2 slots até 12h (9 e 12), então
+      // Relógio em 13h30 Brasília. Sem clamp, maxAutoPostsPerDay=5 abre
+      // computeDailySlotHours(5) = [12,13,19,20,21] → 2 slots até 13h30 (12 e 13), então
       // alreadyToday=1 ainda estaria sob o teto (passaria). Com o plano Pro clampando pra 2,
-      // computeDailySlotHours(2) = [9,21] → só 1 slot até 12h — alreadyToday=1 já bate nesse
-      // teto e o tick pula, provando que é o valor clampado (2) que está em uso, não o 5 salvo
-      // na marca.
+      // computeDailySlotHours(2) = [12,19] → só 1 slot até 13h30 — alreadyToday=1 já bate
+      // nesse teto e o tick pula, provando que é o valor clampado (2) que está em uso, não
+      // o 5 salvo na marca.
+      vi.setSystemTime(new Date('2026-07-11T16:30:00.000Z'))
       brandDiscovery.findEligibleBrands = vi.fn().mockResolvedValue([
         makeBrand({ autonomyLevel: 'automatic', maxAutoPostsPerDay: 5 }),
       ])

@@ -45,6 +45,7 @@ const EMPTY_FORM: BrandProfileForm = {
     maxAutoPostsPerDay: 1,
     stylePreferences: ALL_TEMPLATE_STYLES,
     dailyAiSpendingLimitBrl: null,
+    contentStrategy: 'news',
   },
 }
 
@@ -158,6 +159,9 @@ export default function BrandSettingsPage() {
           // (substituído pelo saldo de créditos mensal, _local-adr-policy-0NN); sem UI pra
           // editá-lo.
           dailyAiSpendingLimitBrl: brandProfile.operation.dailyAiSpendingLimitBrl ?? null,
+          // Sem UI nesta etapa: só preserva a estratégia já configurada pra um salvamento
+          // qualquer nesta tela não resetar uma marca 'cases' de volta pra 'news'.
+          contentStrategy: brandProfile.operation.contentStrategy ?? 'news',
         },
       })
       setMaxAutoPostsPerDayInput(

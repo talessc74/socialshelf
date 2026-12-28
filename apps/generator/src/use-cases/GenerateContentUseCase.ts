@@ -127,6 +127,7 @@ export class GenerateContentUseCase {
         pautaContext,
         brandBusiness: brandProfile?.business ?? null,
         brandVoice: brandProfile?.voice ?? null,
+        contentStrategy: brandProfile?.operation.contentStrategy ?? 'news',
         includeBodyText: input.includeBodyText,
       })
     } catch (err) {
