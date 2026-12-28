@@ -61,6 +61,8 @@ const brandProfileSchema = z.object({
     // Estratégia de conteúdo por marca — opcional, padrão 'news' (comportamento atual).
     // 'cases' só entra por configuração explícita da marca.
     contentStrategy: z.enum(['news', 'cases']).optional().default('news'),
+    // Convite (CTA) da estratégia 'cases' — vai pro prompt de copy, por isso o teto curto.
+    contentCta: z.string().trim().max(160).optional().default(''),
   }),
 })
 

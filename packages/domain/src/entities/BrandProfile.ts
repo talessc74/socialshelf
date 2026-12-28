@@ -61,6 +61,9 @@ export interface BrandProfileOperation {
   // Opcional por retrocompatibilidade: ausente = 'news' (comportamento atual). Só uma
   // marca configurada explicitamente como 'cases' recebe o formato de caso na copy.
   contentStrategy?: ContentStrategy
+  // Convite (CTA) da estratégia 'cases', escrito pelo dono da marca. Vazio/ausente = convite
+  // neutro, sem prometer gratuidade: só a marca sabe o que é grátis e o que é pago.
+  contentCta?: string
 }
 
 export interface BrandProfile {

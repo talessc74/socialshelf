@@ -203,6 +203,32 @@ describe('BrandSettingsPage - guardrail de posts automáticos por dia', () => {
   })
 })
 
+describe('BrandSettingsPage — estratégia de conteúdo', () => {
+  it('começa em Notícias, sem o campo de convite', async () => {
+    renderPage()
+
+    expect(await screen.findByRole('button', { name: /^Notícias/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByLabelText('Convite no fim do post')).not.toBeInTheDocument()
+  })
+
+  it('envia a estratégia de casos e o convite ao salvar', async () => {
+    mockedApi.updateBrandProfile.mockResolvedValue(makeBrandProfile())
+    renderPage()
+
+    fireEvent.click(await screen.findByRole('button', { name: /^Casos/ }))
+    fireEvent.change(screen.getByLabelText('Convite no fim do post'), { target: { value: 'Teste pelo link da bio.' } })
+    fireEvent.click(screen.getByText('Salvar marca'))
+
+    await waitFor(() =>
+      expect(mockedApi.updateBrandProfile).toHaveBeenCalledWith(
+        expect.objectContaining({
+          operation: expect.objectContaining({ contentStrategy: 'cases', contentCta: 'Teste pelo link da bio.' }),
+        }),
+      ),
+    )
+  })
+})
+
 describe('BrandSettingsPage — switch de tipo de conta', () => {
   it('esconde a seção quando não há marca ativa', async () => {
     renderPage()

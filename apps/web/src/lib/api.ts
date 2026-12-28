@@ -382,6 +382,8 @@ export interface ApiBrandProfile {
     dailyAiSpendingLimitBrl: number | null
     // Estratégia de conteúdo por marca — ausente = 'news' (comportamento atual).
     contentStrategy?: 'news' | 'cases'
+    // Convite (CTA) da estratégia 'cases' — vazio = convite neutro, sem falar em grátis.
+    contentCta?: string
   }
   createdAt: string
 }

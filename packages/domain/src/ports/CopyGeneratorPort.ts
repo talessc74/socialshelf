@@ -37,6 +37,8 @@ export interface ContentInputs {
    * e CTA único pro produto — só para marcas configuradas assim.
    */
   contentStrategy?: ContentStrategy
+  /** Convite (CTA) configurado pela marca — só usado na estratégia 'cases'. Vazio = convite neutro. */
+  contentCta?: string
   /** Se true, gera também um `bodyTexts` por artefato — um parágrafo de apoio desenhado abaixo do headline na imagem. */
   includeBodyText: boolean
 }

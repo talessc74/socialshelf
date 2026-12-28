@@ -74,8 +74,15 @@ export class GeminiCopyGenerator implements CopyGeneratorPort {
     // de caso em marca de notícia.
     const isCases = inputs.contentStrategy === 'cases'
 
+    // O que é grátis varia por marca, então o convite vem da configuração dela. Sem convite
+    // configurado, o texto não pode prometer gratuidade.
+    const contentCta = inputs.contentCta?.trim() ?? ''
+    const casesCtaRule = contentCta
+      ? `CTA principal ÚNICO, definido pela marca: "${contentCta}". Use esse convite no campo "cta" e no fechamento da legenda, sem mudar o que ele oferece e sem acrescentar preço, gratuidade ou garantia que não esteja escrita nele.`
+      : 'CTA principal ÚNICO: convidar a conhecer ou testar pelo link da bio (campo "cta" e fechamento da legenda dizem a mesma coisa). Não afirme que é grátis nem cite preço.'
+
     const strategySection = isCases
-      ? `Estratégia da marca: CASOS do cotidiano. Abra a legenda e o primeiro headline com uma situação concreta em segunda pessoa, com detalhe específico (horário, valor, lugar) — ex: "Seu voo foi cancelado às 23h e a companhia só ofereceu um voucher de R$ 30." A segunda frase é a pergunta: "Você tem razão?" (ou variação direta dela). Desenvolva o outro lado da situação e o que pesa a favor de quem viveu o caso. O caso é um EXEMPLO ilustrativo: nunca apresente como fato real, notícia ou caso de um cliente específico. CTA principal ÚNICO: convidar a testar/simular grátis no link da bio (campo "cta" e fechamento da legenda dizem a mesma coisa). Não use "arraste para ver mais" como CTA principal — no máximo como instrução secundária de navegação entre slides.`
+      ? `Estratégia da marca: CASOS do cotidiano. Abra a legenda e o primeiro headline com uma situação concreta em segunda pessoa, com detalhe específico (horário, valor, lugar) — ex: "Seu voo foi cancelado às 23h e a companhia só ofereceu um voucher de R$ 30." A segunda frase é a pergunta: "Você tem razão?" (ou variação direta dela). Desenvolva o outro lado da situação e o que pesa a favor de quem viveu o caso. O caso é um EXEMPLO ilustrativo: nunca apresente como fato real, notícia ou caso de um cliente específico. ${casesCtaRule} Não use "arraste para ver mais" como CTA principal — no máximo como instrução secundária de navegação entre slides.`
       : `Estratégia da marca: NOTÍCIAS/pauta (padrão). Comente a pauta com ângulo próprio da marca, sem inventar fato além da pauta e da descrição. CTA principal ÚNICO e claro, ligado à marca/produto (ex: conhecer, testar ou falar com a marca pelo link da bio, quando fizer sentido com a pauta) — o campo "cta" e o fechamento da legenda dizem a mesma coisa. Não use "arraste para ver mais" como CTA principal — no máximo como instrução secundária de navegação entre slides.`
 
     const hookSection = `Gancho (vale pra qualquer estratégia): a primeira frase da legenda e o primeiro headline são concretos e específicos — uma situação, um número, uma tensão ou uma pergunta direta que a pessoa reconhece na hora. PROIBIDAS aberturas genéricas como "Alerta!", "Você sabia que...", "As discussões sobre X estão em alta", "No mundo de hoje..." ou repetir a manchete da pauta sem ângulo. Hashtags: 3 a 5 específicas do assunto do post, não genéricas do segmento.`

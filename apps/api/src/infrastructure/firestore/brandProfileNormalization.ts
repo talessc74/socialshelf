@@ -28,6 +28,7 @@ export function normalizeBrandProfileOperation(raw: unknown): BrandProfileOperat
   // Estratégia de conteúdo: ausente/inválida = 'news', o comportamento histórico —
   // nenhum perfil existente muda sem configuração explícita (Etapa 1, estratégias por marca).
   const contentStrategy = data.contentStrategy === 'cases' ? 'cases' : 'news'
+  const contentCta = typeof data.contentCta === 'string' ? data.contentCta.trim() : ''
 
   return {
     autonomyLevel: data.autonomyLevel ?? 'manual',
@@ -37,5 +38,6 @@ export function normalizeBrandProfileOperation(raw: unknown): BrandProfileOperat
     stylePreferences,
     dailyAiSpendingLimitBrl,
     contentStrategy,
+    contentCta,
   }
 }

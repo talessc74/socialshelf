@@ -11,6 +11,7 @@ describe('normalizeBrandProfileOperation', () => {
       stylePreferences: ['bold-bottom', 'centered-overlay', 'top-strip', 'no-text'],
       dailyAiSpendingLimitBrl: 50,
       contentStrategy: 'cases' as const,
+      contentCta: 'Teste pelo link da bio.',
     }
     expect(normalizeBrandProfileOperation(operation)).toEqual(operation)
   })
@@ -51,6 +52,7 @@ describe('normalizeBrandProfileOperation', () => {
       stylePreferences: ['bold-bottom', 'centered-overlay', 'top-strip', 'no-text'],
       dailyAiSpendingLimitBrl: null,
       contentStrategy: 'news',
+      contentCta: '',
     })
   })
 
@@ -61,5 +63,10 @@ describe('normalizeBrandProfileOperation', () => {
   it("defaults contentStrategy to 'news' when the field predates the feature", () => {
     expect(normalizeBrandProfileOperation({}).contentStrategy).toBe('news')
     expect(normalizeBrandProfileOperation({ contentStrategy: 'qualquer-coisa' as never }).contentStrategy).toBe('news')
+  })
+
+  it('defaults contentCta to an empty string when absent or invalid', () => {
+    expect(normalizeBrandProfileOperation({}).contentCta).toBe('')
+    expect(normalizeBrandProfileOperation({ contentCta: 42 as never }).contentCta).toBe('')
   })
 })

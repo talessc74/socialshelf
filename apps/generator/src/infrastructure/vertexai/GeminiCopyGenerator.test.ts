@@ -126,6 +126,37 @@ describe('GeminiCopyGenerator', () => {
     expect(prompt).not.toContain('O CTA deve incentivar a navegação entre os slides')
   })
 
+  it('uses the CTA configured by the brand in the cases strategy', async () => {
+    respondWith(makeValidPayload())
+
+    await new GeminiCopyGenerator('p', 'global', 'gemini-2.5-flash', makeUsageRecorder()).generateCopy(
+      makeInputs({ contentStrategy: 'cases', contentCta: ' Veja grátis o resultado em %. ' }),
+    )
+
+    expect(lastPrompt()).toContain('definido pela marca: "Veja grátis o resultado em %."')
+  })
+
+  it('never promises something free when the brand has no CTA configured', async () => {
+    respondWith(makeValidPayload())
+
+    await new GeminiCopyGenerator('p', 'global', 'gemini-2.5-flash', makeUsageRecorder()).generateCopy(
+      makeInputs({ contentStrategy: 'cases' }),
+    )
+
+    expect(lastPrompt()).toContain('Não afirme que é grátis')
+    expect(lastPrompt()).not.toContain('simular grátis')
+  })
+
+  it('ignores the configured CTA in the news strategy', async () => {
+    respondWith(makeValidPayload())
+
+    await new GeminiCopyGenerator('p', 'global', 'gemini-2.5-flash', makeUsageRecorder()).generateCopy(
+      makeInputs({ contentStrategy: 'news', contentCta: 'Convite de casos' }),
+    )
+
+    expect(lastPrompt()).not.toContain('Convite de casos')
+  })
+
   it('throws when the model response is missing required fields', async () => {
     respondWith({ cta: 'Saiba mais' })
 

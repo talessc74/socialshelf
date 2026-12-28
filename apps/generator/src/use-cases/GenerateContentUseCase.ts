@@ -128,6 +128,7 @@ export class GenerateContentUseCase {
         brandBusiness: brandProfile?.business ?? null,
         brandVoice: brandProfile?.voice ?? null,
         contentStrategy: brandProfile?.operation.contentStrategy ?? 'news',
+        contentCta: brandProfile?.operation.contentCta ?? '',
         includeBodyText: input.includeBodyText,
       })
     } catch (err) {

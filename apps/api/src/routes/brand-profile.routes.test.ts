@@ -251,6 +251,34 @@ describe('Brand profile routes', () => {
       expect(body.brandProfile.operation.dailyAiSpendingLimitBrl).toBe(20)
     })
 
+    it('saves contentStrategy and contentCta', async () => {
+      const response = await app.inject({
+        method: 'PUT',
+        url: '/brand-profile',
+        headers: { authorization: 'Bearer valid-token' },
+        payload: {
+          ...validSections,
+          operation: { ...validSections.operation, contentStrategy: 'cases', contentCta: 'Teste pelo link da bio.' },
+        },
+      })
+
+      expect(response.statusCode).toBe(201)
+      const body = response.json<{ brandProfile: { operation: { contentStrategy: string; contentCta: string } } }>()
+      expect(body.brandProfile.operation.contentStrategy).toBe('cases')
+      expect(body.brandProfile.operation.contentCta).toBe('Teste pelo link da bio.')
+    })
+
+    it('returns 400 when contentCta is longer than 160 characters', async () => {
+      const response = await app.inject({
+        method: 'PUT',
+        url: '/brand-profile',
+        headers: { authorization: 'Bearer valid-token' },
+        payload: { ...validSections, operation: { ...validSections.operation, contentCta: 'a'.repeat(161) } },
+      })
+
+      expect(response.statusCode).toBe(400)
+    })
+
     it('returns 400 when dailyAiSpendingLimitBrl is negative', async () => {
       const response = await app.inject({
         method: 'PUT',

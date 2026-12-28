@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiError, type ApiBrandProfile } from '../../../lib/api'
-import { ALL_TEMPLATE_STYLES, type AutonomyLevel } from '@socialshelf/domain'
+import { ALL_TEMPLATE_STYLES, type AutonomyLevel, type ContentStrategy } from '@socialshelf/domain'
 import { TagListEditor } from '../../../components/TagListEditor'
 import { TopicChecklist } from '../../../components/TopicChecklist'
 import { AutonomyTickHistory } from '../../../components/AutonomyTickHistory'
@@ -46,6 +46,7 @@ const EMPTY_FORM: BrandProfileForm = {
     stylePreferences: ALL_TEMPLATE_STYLES,
     dailyAiSpendingLimitBrl: null,
     contentStrategy: 'news',
+    contentCta: '',
   },
 }
 
@@ -59,6 +60,17 @@ const PALETTE_PRESETS: Array<{ label: string; description: string; primaryColor:
   { label: 'Vintage Editorial', description: 'Retrô/literatura', primaryColor: '#b91c1c', secondaryColor: '#292524' },
   { label: 'Tropical Bright', description: 'Juventude/energia', primaryColor: '#fb923c', secondaryColor: '#115e59' },
 ]
+
+const CONTENT_STRATEGY_OPTIONS: Array<{ value: ContentStrategy; label: string; description: string }> = [
+  { value: 'news', label: 'Notícias', description: 'A IA comenta novidades ligadas à marca, com o seu ângulo.' },
+  {
+    value: 'cases',
+    label: 'Casos',
+    description: 'A IA abre com uma situação do dia a dia e pergunta: "Você tem razão?".',
+  },
+]
+
+const CONTENT_CTA_MAX_LENGTH = 160
 
 const AUTONOMY_OPTIONS: Array<{ value: AutonomyLevel; label: string; description: string }> = [
   { value: 'manual', label: 'Manual', description: 'A IA sugere, você revisa e publica cada post manualmente.' },
@@ -159,9 +171,8 @@ export default function BrandSettingsPage() {
           // (substituído pelo saldo de créditos mensal, _local-adr-policy-0NN); sem UI pra
           // editá-lo.
           dailyAiSpendingLimitBrl: brandProfile.operation.dailyAiSpendingLimitBrl ?? null,
-          // Sem UI nesta etapa: só preserva a estratégia já configurada pra um salvamento
-          // qualquer nesta tela não resetar uma marca 'cases' de volta pra 'news'.
           contentStrategy: brandProfile.operation.contentStrategy ?? 'news',
+          contentCta: brandProfile.operation.contentCta ?? '',
         },
       })
       setMaxAutoPostsPerDayInput(
@@ -564,6 +575,53 @@ export default function BrandSettingsPage() {
 
       <section className="space-y-4 rounded-2xl border border-line bg-card p-5 shadow-card">
         <h2 className="text-sm font-semibold text-ink">Operação</h2>
+        <div>
+          <p className="mb-2 text-sm font-semibold text-ink">Estratégia de conteúdo</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {CONTENT_STRATEGY_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                aria-pressed={form.operation.contentStrategy === opt.value}
+                onClick={() =>
+                  setForm((prev) => ({ ...prev, operation: { ...prev.operation, contentStrategy: opt.value } }))
+                }
+                className={`rounded-xl border p-3 text-left ${
+                  form.operation.contentStrategy === opt.value
+                    ? 'border-accent bg-accent-soft'
+                    : 'border-line hover:border-accent'
+                }`}
+              >
+                <span className="block text-sm font-semibold text-ink">{opt.label}</span>
+                <span className="block text-xs text-muted">{opt.description}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        {form.operation.contentStrategy === 'cases' && (
+          <div className="rounded-xl border border-accent/50 bg-accent-soft p-3">
+            <label className="block text-sm font-semibold text-ink" htmlFor="content-cta">
+              Convite no fim do post
+            </label>
+            <p id="content-cta-help" className="mb-2 text-xs text-muted">
+              Se algo for grátis, diga exatamente o quê. Em branco, a IA convida para o link da bio sem falar em
+              grátis.
+            </p>
+            <textarea
+              id="content-cta"
+              aria-describedby="content-cta-help"
+              rows={2}
+              maxLength={CONTENT_CTA_MAX_LENGTH}
+              placeholder="Ex: Veja o resultado grátis. Relatório completo é pago. Link na bio."
+              value={form.operation.contentCta ?? ''}
+              onChange={(e) => {
+                const contentCta = e.target.value
+                setForm((prev) => ({ ...prev, operation: { ...prev.operation, contentCta } }))
+              }}
+              className="w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink"
+            />
+          </div>
+        )}
         <div>
           <p className="mb-2 text-sm font-semibold text-ink">Nível de autonomia da IA</p>
           <div className="grid gap-2 sm:grid-cols-3">
