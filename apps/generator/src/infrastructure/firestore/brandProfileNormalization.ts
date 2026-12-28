@@ -23,6 +23,10 @@ export function normalizeBrandProfileOperation(raw: unknown): BrandProfileOperat
       ? data.dailyAiSpendingLimitBrl
       : null
 
+  // Estratégia de conteúdo: ausente/inválida = 'news', o comportamento histórico —
+  // nenhum perfil existente muda sem configuração explícita (Etapa 1, estratégias por marca).
+  const contentStrategy = data.contentStrategy === 'cases' ? 'cases' : 'news'
+
   return {
     autonomyLevel: data.autonomyLevel ?? 'manual',
     autoPublishTopics: data.autoPublishTopics ?? [],
@@ -30,5 +34,6 @@ export function normalizeBrandProfileOperation(raw: unknown): BrandProfileOperat
     maxAutoPostsPerDay,
     stylePreferences,
     dailyAiSpendingLimitBrl,
+    contentStrategy,
   }
 }

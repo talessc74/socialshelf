@@ -40,9 +40,9 @@ export interface AutonomyTickBrandResult {
   error?: string
 }
 
-// Mesma janela comercial fixa (9h-21h Brasília) usada pra espaçar os posts de uma campanha —
-// computeDailySlotHours(maxAutoPostsPerDay) devolve os horários igualmente espaçados do dia
-// (ex: [9, 15, 21] para 3 posts/dia). "Slots abertos até agora" é quantos desses horários já
+// Mesmas janelas preferidas (12h e 19h-21h Brasília) usadas pra espaçar os posts de uma
+// campanha — computeDailySlotHours(maxAutoPostsPerDay) devolve os horários do dia
+// (ex: [12, 19, 20] para 3 posts/dia). "Slots abertos até agora" é quantos desses horários já
 // passaram — o tick (agora de hora em hora, não mais 1x/dia) só deixa a marca gerar mais um
 // post quando o número já publicado hoje for menor que os slots já abertos.
 function brasiliaHourNow(now: Date): number {

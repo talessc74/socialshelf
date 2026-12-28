@@ -66,12 +66,26 @@ export class GeminiCopyGenerator implements CopyGeneratorPort {
 
     const { artifactPlan } = inputs
 
+    // Estratégia de conteúdo por marca (Etapa 1): 'news' (padrão, inclusive marca sem o
+    // campo) mantém o caminho histórico — pauta de notícia comentada. 'cases' é opt-in:
+    // só a marca configurada assim recebe abertura de situação concreta + pergunta
+    // "você tem razão?" + CTA único pro produto. As regras universais (gancho concreto,
+    // sem abertura genérica, um CTA principal claro) valem pras duas sem forçar formato
+    // de caso em marca de notícia.
+    const isCases = inputs.contentStrategy === 'cases'
+
+    const strategySection = isCases
+      ? `Estratégia da marca: CASOS do cotidiano. Abra a legenda e o primeiro headline com uma situação concreta em segunda pessoa, com detalhe específico (horário, valor, lugar) — ex: "Seu voo foi cancelado às 23h e a companhia só ofereceu um voucher de R$ 30." A segunda frase é a pergunta: "Você tem razão?" (ou variação direta dela). Desenvolva o outro lado da situação e o que pesa a favor de quem viveu o caso. O caso é um EXEMPLO ilustrativo: nunca apresente como fato real, notícia ou caso de um cliente específico. CTA principal ÚNICO: convidar a testar/simular grátis no link da bio (campo "cta" e fechamento da legenda dizem a mesma coisa). Não use "arraste para ver mais" como CTA principal — no máximo como instrução secundária de navegação entre slides.`
+      : `Estratégia da marca: NOTÍCIAS/pauta (padrão). Comente a pauta com ângulo próprio da marca, sem inventar fato além da pauta e da descrição. CTA principal ÚNICO e claro, ligado à marca/produto (ex: conhecer, testar ou falar com a marca pelo link da bio, quando fizer sentido com a pauta) — o campo "cta" e o fechamento da legenda dizem a mesma coisa. Não use "arraste para ver mais" como CTA principal — no máximo como instrução secundária de navegação entre slides.`
+
+    const hookSection = `Gancho (vale pra qualquer estratégia): a primeira frase da legenda e o primeiro headline são concretos e específicos — uma situação, um número, uma tensão ou uma pergunta direta que a pessoa reconhece na hora. PROIBIDAS aberturas genéricas como "Alerta!", "Você sabia que...", "As discussões sobre X estão em alta", "No mundo de hoje..." ou repetir a manchete da pauta sem ângulo. Hashtags: 3 a 5 específicas do assunto do post, não genéricas do segmento.`
+
     const formatSection =
       artifactPlan.mode === 'fixed'
         ? artifactPlan.count > 1
-          ? 'Formato: carrossel com múltiplos slides. O CTA deve incentivar a navegação entre os slides (ex: "arraste para ver mais").'
-          : 'Formato: post único. O CTA deve incentivar engajamento direto (ex: comentário, compartilhamento).'
-        : 'Formato: a definir por você. Se o conteúdo for melhor contado em um único post, gere um post único; se pedir uma sequência de ideias (passos, itens de uma lista, etapas de um raciocínio), gere um carrossel. O CTA deve combinar com o formato escolhido.'
+          ? 'Formato: carrossel com múltiplos slides. Os slides contam a história em sequência; o último fecha com o CTA principal único.'
+          : 'Formato: post único. Feche com o CTA principal único.'
+        : 'Formato: a definir por você. Se o conteúdo for melhor contado em um único post, gere um post único; se pedir uma sequência de ideias (passos, itens de uma lista, etapas de um raciocínio), gere um carrossel. Nos dois casos, feche com o CTA principal único.'
 
     const headlinesSection =
       artifactPlan.mode === 'fixed'
@@ -99,6 +113,8 @@ ${inputs.textContent ? `Texto de referência fornecido pelo usuário: ${inputs.t
 ${pautaSection}
 ${brandSection}
 ${voiceSection}
+${strategySection}
+${hookSection}
 ${formatSection}
 
 Limites de caracteres por plataforma:

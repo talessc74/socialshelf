@@ -10,6 +10,7 @@ describe('normalizeBrandProfileOperation', () => {
       maxAutoPostsPerDay: 3,
       stylePreferences: ['bold-bottom', 'centered-overlay', 'top-strip', 'no-text'],
       dailyAiSpendingLimitBrl: 50,
+      contentStrategy: 'cases' as const,
     }
     expect(normalizeBrandProfileOperation(operation)).toEqual(operation)
   })
@@ -25,5 +26,10 @@ describe('normalizeBrandProfileOperation', () => {
 
   it('defaults dailyAiSpendingLimitBrl to null when the field predates the feature', () => {
     expect(normalizeBrandProfileOperation({}).dailyAiSpendingLimitBrl).toBeNull()
+  })
+
+  it("defaults contentStrategy to 'news' when the field predates the feature", () => {
+    expect(normalizeBrandProfileOperation({}).contentStrategy).toBe('news')
+    expect(normalizeBrandProfileOperation({ contentStrategy: 'qualquer-coisa' as never }).contentStrategy).toBe('news')
   })
 })

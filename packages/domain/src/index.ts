@@ -21,6 +21,7 @@ export type {
   BrandProfileNarrative,
   BrandProfileOperation,
   AutonomyLevel,
+  ContentStrategy,
 } from './entities/BrandProfile.js'
 export type {
   GenerationRequest,

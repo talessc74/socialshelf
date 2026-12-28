@@ -58,6 +58,9 @@ const brandProfileSchema = z.object({
     // Teto de gasto estimado com IA por dia, em R$, escolhido pelo usuário — null desliga a
     // trava (_local-edr-policy-073). min(0) porque um limite negativo não faz sentido.
     dailyAiSpendingLimitBrl: z.number().min(0).nullable(),
+    // Estratégia de conteúdo por marca — opcional, padrão 'news' (comportamento atual).
+    // 'cases' só entra por configuração explícita da marca.
+    contentStrategy: z.enum(['news', 'cases']).optional().default('news'),
   }),
 })
 

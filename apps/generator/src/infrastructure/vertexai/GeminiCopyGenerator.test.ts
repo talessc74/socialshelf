@@ -88,6 +88,44 @@ describe('GeminiCopyGenerator', () => {
     ).rejects.toThrow('malformed copy generation payload')
   })
 
+  function lastPrompt(): string {
+    const call = generateContent.mock.calls.at(-1)![0] as { contents: string }
+    return call.contents
+  }
+
+  it('defaults to the news strategy: concrete hook and single CTA, no case format forced', async () => {
+    respondWith(makeValidPayload({ headlines: ['A', 'B', 'C'], visualBriefs: ['a', 'b', 'c'] }))
+
+    await new GeminiCopyGenerator('p', 'global', 'gemini-2.5-flash', makeUsageRecorder()).generateCopy(
+      makeInputs({ artifactPlan: { mode: 'fixed', count: 3 } }),
+    )
+
+    const prompt = lastPrompt()
+    expect(prompt).toContain('Estratégia da marca: NOTÍCIAS/pauta (padrão)')
+    expect(prompt).not.toContain('Você tem razão?')
+    // Regras universais valem também pra marca de notícia.
+    expect(prompt).toContain('PROIBIDAS aberturas genéricas')
+    expect(prompt).toContain('CTA principal ÚNICO')
+    // "arraste para ver mais" não é mais o CTA principal do carrossel.
+    expect(prompt).not.toContain('O CTA deve incentivar a navegação entre os slides')
+  })
+
+  it('uses the cases format only when the brand is configured with contentStrategy cases', async () => {
+    respondWith(makeValidPayload({ headlines: ['A', 'B', 'C'], visualBriefs: ['a', 'b', 'c'] }))
+
+    await new GeminiCopyGenerator('p', 'global', 'gemini-2.5-flash', makeUsageRecorder()).generateCopy(
+      makeInputs({ artifactPlan: { mode: 'fixed', count: 3 }, contentStrategy: 'cases' }),
+    )
+
+    const prompt = lastPrompt()
+    expect(prompt).toContain('Estratégia da marca: CASOS do cotidiano')
+    expect(prompt).toContain('situação concreta em segunda pessoa')
+    expect(prompt).toContain('Você tem razão?')
+    expect(prompt).toContain('EXEMPLO ilustrativo')
+    expect(prompt).toContain('link da bio')
+    expect(prompt).not.toContain('O CTA deve incentivar a navegação entre os slides')
+  })
+
   it('throws when the model response is missing required fields', async () => {
     respondWith({ cta: 'Saiba mais' })
 

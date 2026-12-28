@@ -125,21 +125,25 @@ describe('interleaveGroups', () => {
 })
 
 describe('computeScheduledTimes', () => {
-  it('schedules a single post per day at 9am', () => {
+  it('schedules a single post per day at 12h Brasília (15h UTC), regardless of server timezone', () => {
+    // 2026-07-10T00:00Z ainda é 09/07 21h em Brasília — o primeiro dia é o dia de Brasília.
     const times = computeScheduledTimes(2, 1, new Date('2026-07-10T00:00:00.000Z'))
-    expect(times[0]!.getHours()).toBe(9)
-    expect(times[1]!.getDate()).toBe(times[0]!.getDate() + 1)
+    expect(times[0]!.toISOString()).toBe('2026-07-09T15:00:00.000Z')
+    expect(times[1]!.toISOString()).toBe('2026-07-10T15:00:00.000Z')
   })
 
-  it('spreads postsPerDay evenly between 9h and 21h', () => {
-    const times = computeScheduledTimes(3, 3, new Date('2026-07-10T00:00:00.000Z'))
-    expect(times.map((t) => t.getHours())).toEqual([9, 15, 21])
-    expect(new Set(times.map((t) => t.getDate())).size).toBe(1)
+  it('uses the preferred windows (12h and 19h-21h Brasília) for multiple posts per day', () => {
+    const times = computeScheduledTimes(3, 3, new Date('2026-07-10T12:00:00.000Z'))
+    expect(times.map((t) => t.toISOString())).toEqual([
+      '2026-07-10T15:00:00.000Z', // 12h Brasília
+      '2026-07-10T22:00:00.000Z', // 19h Brasília
+      '2026-07-10T23:00:00.000Z', // 20h Brasília
+    ])
   })
 
   it('rolls over to the next day once postsPerDay is reached', () => {
     const times = computeScheduledTimes(4, 2, new Date('2026-07-10T00:00:00.000Z'))
-    expect(times[0]!.getDate()).toBe(times[1]!.getDate())
-    expect(times[2]!.getDate()).toBe(times[0]!.getDate() + 1)
+    expect(times[0]!.toISOString().slice(0, 10)).toBe(times[1]!.toISOString().slice(0, 10))
+    expect(times[2]!.toISOString()).toBe('2026-07-10T15:00:00.000Z') // dia seguinte em Brasília (10/07 12h)
   })
 })
